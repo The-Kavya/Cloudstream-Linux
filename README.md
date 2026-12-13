@@ -119,16 +119,21 @@ cd ..
 ./cloudstream-linux.sh
 ```
 
-## Legal & Compliance
+## Documentation & Wiki
+
+Full setup guides, player shortcuts, storage paths, and troubleshooting notes live in the [Project Wiki](https://github.com/The-Kavya/Cloudstream-Linux/wiki).
+
+## Legal & Security
 
 - [LICENSE](LICENSE) — GNU General Public License v3.0 (GPL-3.0)
+- [SECURITY.md](SECURITY.md) — Vulnerability disclosure & supported versions
 - [DMCA.md](DMCA.md) — Digital Millennium Copyright Act notice
 - [EUCD.md](EUCD.md) — European Union Copyright Directive notice
 - [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md) — Attribution for `recloudstream/cloudstream`, `dex2jar`, and runtime libraries
 
 ## Contributing
 
-Contributions, bug fixes, packaging improvements, and UI polish are welcome via Pull Requests.
+Contributions, bug fixes, packaging improvements, and UI polish are welcome via Pull Requests. Please read [CONTRIBUTING.md](CONTRIBUTING.md) and our [Code of Conduct](CODE_OF_CONDUCT.md) before getting started.
 
 ### Issues & Feature Requests
 
