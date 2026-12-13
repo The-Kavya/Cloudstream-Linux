@@ -1,0 +1,43 @@
+name: Bug Report
+description: Report a bug in CloudStream Linux desktop UI, player, or .cs3 bridge
+title: "[Bug]: "
+labels: ["bug"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Please describe bugs in CloudStream Linux itself (UI, player, packaging, or bridge).
+        Do not report third-party copyrighted content or individual third-party repository downtime here.
+  - type: textarea
+    id: description
+    attributes:
+      label: What happened?
+      description: Clear description of the bug and steps to reproduce.
+    validations:
+      required: true
+  - type: input
+    id: distro
+    attributes:
+      label: Linux Distribution & Version
+      placeholder: e.g. Linux Mint 22 / Ubuntu 24.04 / Fedora 41
+    validations:
+      required: true
+  - type: dropdown
+    id: install_method
+    attributes:
+      label: Installation Method
+      options:
+        - ".deb package"
+        - "Portable .tar.gz / install.sh"
+        - ".rpm package"
+        - "AppImage"
+        - "Arch PKGBUILD"
+        - "From source"
+    validations:
+      required: true
+  - type: textarea
+    id: logs
+    attributes:
+      label: Terminal / Bridge Logs
+      description: Paste output from running `cloudstream-linux` in terminal.
+      render: shell

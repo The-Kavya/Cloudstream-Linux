@@ -1,0 +1,84 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="920" height="390" viewBox="0 0 920 390" role="img" aria-label="CloudStream Linux Architecture and Platform Overview">
+  <defs>
+    <linearGradient id="bgGrad" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#0b111b"/>
+      <stop offset="100%" stop-color="#111927"/>
+    </linearGradient>
+    <linearGradient id="barBlue" x1="0" y1="0" x2="1" y2="0">
+      <stop offset="0%" stop-color="#38bdf8"/>
+      <stop offset="100%" stop-color="#60a5fa"/>
+    </linearGradient>
+    <linearGradient id="barGreen" x1="0" y1="0" x2="1" y2="0">
+      <stop offset="0%" stop-color="#34d399"/>
+      <stop offset="100%" stop-color="#10b981"/>
+    </linearGradient>
+    <linearGradient id="barPurple" x1="0" y1="0" x2="1" y2="0">
+      <stop offset="0%" stop-color="#a78bfa"/>
+      <stop offset="100%" stop-color="#818cf8"/>
+    </linearGradient>
+    <linearGradient id="barAmber" x1="0" y1="0" x2="1" y2="0">
+      <stop offset="0%" stop-color="#fbbf24"/>
+      <stop offset="100%" stop-color="#f59e0b"/>
+    </linearGradient>
+    <linearGradient id="barRose" x1="0" y1="0" x2="1" y2="0">
+      <stop offset="0%" stop-color="#fb7185"/>
+      <stop offset="100%" stop-color="#f43f5e"/>
+    </linearGradient>
+    <linearGradient id="barCyan" x1="0" y1="0" x2="1" y2="0">
+      <stop offset="0%" stop-color="#22d3ee"/>
+      <stop offset="100%" stop-color="#0ea5e9"/>
+    </linearGradient>
+  </defs>
+
+  <rect width="920" height="390" rx="14" fill="url(#bgGrad)" stroke="#233147" stroke-width="1.5"/>
+
+  <!-- Header -->
+  <text x="32" y="40" fill="#f1f5f9" font-family="Inter, Segoe UI, Ubuntu, sans-serif" font-size="18" font-weight="700">CloudStream Linux — Platform &amp; Compatibility Overview</text>
+  <text x="32" y="61" fill="#94a3b8" font-family="Inter, Segoe UI, Ubuntu, sans-serif" font-size="12.5">Lightweight GTK 3 + libmpv desktop client with Kotlin/JVM .cs3 plugin bridge</text>
+  <line x1="32" y1="78" x2="888" y2="78" stroke="#1e293b" stroke-width="1"/>
+
+  <!-- Column labels -->
+  <text x="32" y="101" fill="#64748b" font-family="Inter, Segoe UI, Ubuntu, sans-serif" font-size="11" font-weight="600">CAPABILITY / SUBSYSTEM</text>
+  <text x="275" y="101" fill="#64748b" font-family="Inter, Segoe UI, Ubuntu, sans-serif" font-size="11" font-weight="600">COVERAGE &amp; DESIGN</text>
+  <text x="888" y="101" text-anchor="end" fill="#64748b" font-family="Inter, Segoe UI, Ubuntu, sans-serif" font-size="11" font-weight="600">TARGET / STATUS</text>
+
+  <!-- Row 1: Native Desktop UI -->
+  <text x="32" y="133" fill="#e2e8f0" font-family="Inter, Segoe UI, Ubuntu, sans-serif" font-size="13" font-weight="600">GTK 3 + Cairo UI</text>
+  <rect x="275" y="119" width="470" height="18" rx="9" fill="#1e293b"/>
+  <rect x="275" y="119" width="470" height="18" rx="9" fill="url(#barBlue)"/>
+  <text x="760" y="133" fill="#cbd5e1" font-family="Inter, Segoe UI, Ubuntu, sans-serif" font-size="12">Low-RAM Linux Desktop</text>
+
+  <!-- Row 2: Media Playback -->
+  <text x="32" y="172" fill="#e2e8f0" font-family="Inter, Segoe UI, Ubuntu, sans-serif" font-size="13" font-weight="600">libmpv Player Engine</text>
+  <rect x="275" y="158" width="470" height="18" rx="9" fill="#1e293b"/>
+  <rect x="275" y="158" width="450" height="18" rx="9" fill="url(#barGreen)"/>
+  <text x="760" y="172" fill="#cbd5e1" font-family="Inter, Segoe UI, Ubuntu, sans-serif" font-size="12">VA-API / Subs / Skip</text>
+
+  <!-- Row 3: CS3 Android Bridge -->
+  <text x="32" y="211" fill="#e2e8f0" font-family="Inter, Segoe UI, Ubuntu, sans-serif" font-size="13" font-weight="600">.cs3 JVM Bridge</text>
+  <rect x="275" y="197" width="470" height="18" rx="9" fill="#1e293b"/>
+  <rect x="275" y="197" width="430" height="18" rx="9" fill="url(#barPurple)"/>
+  <text x="760" y="211" fill="#cbd5e1" font-family="Inter, Segoe UI, Ubuntu, sans-serif" font-size="12">dex2jar + Android Shims</text>
+
+  <!-- Row 4: Metadata & Trackers -->
+  <text x="32" y="250" fill="#e2e8f0" font-family="Inter, Segoe UI, Ubuntu, sans-serif" font-size="13" font-weight="600">Trackers &amp; Subtitles</text>
+  <rect x="275" y="236" width="470" height="18" rx="9" fill="#1e293b"/>
+  <rect x="275" y="236" width="415" height="18" rx="9" fill="url(#barCyan)"/>
+  <text x="760" y="250" fill="#cbd5e1" font-family="Inter, Segoe UI, Ubuntu, sans-serif" font-size="12">AniList / OpenSubtitles</text>
+
+  <!-- Row 5: Skip Databases -->
+  <text x="32" y="289" fill="#e2e8f0" font-family="Inter, Segoe UI, Ubuntu, sans-serif" font-size="13" font-weight="600">Intro / Outro Detection</text>
+  <rect x="275" y="275" width="470" height="18" rx="9" fill="#1e293b"/>
+  <rect x="275" y="275" width="395" height="18" rx="9" fill="url(#barAmber)"/>
+  <text x="760" y="289" fill="#cbd5e1" font-family="Inter, Segoe UI, Ubuntu, sans-serif" font-size="12">AniSkip / IntroDB / Heuristics</text>
+
+  <!-- Row 6: Linux Packaging -->
+  <text x="32" y="328" fill="#e2e8f0" font-family="Inter, Segoe UI, Ubuntu, sans-serif" font-size="13" font-weight="600">Distro Packaging</text>
+  <rect x="275" y="314" width="470" height="18" rx="9" fill="#1e293b"/>
+  <rect x="275" y="314" width="460" height="18" rx="9" fill="url(#barRose)"/>
+  <text x="760" y="328" fill="#cbd5e1" font-family="Inter, Segoe UI, Ubuntu, sans-serif" font-size="12">.deb / .rpm / AppImage / tar.gz</text>
+
+  <!-- Footer -->
+  <line x1="32" y1="350" x2="888" y2="350" stroke="#1e293b" stroke-width="1"/>
+  <text x="32" y="372" fill="#94a3b8" font-family="Inter, Segoe UI, Ubuntu, sans-serif" font-size="11.5">Repository: The-Kavya/Cloudstream-Linux   •   License: GPL-3.0   •   Targets: Linux Mint, Ubuntu, Debian, Fedora, Arch</text>
+</svg>

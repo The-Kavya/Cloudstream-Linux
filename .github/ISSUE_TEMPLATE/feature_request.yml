@@ -1,0 +1,19 @@
+name: Feature Request
+description: Suggest a feature or improvement for CloudStream Linux
+title: "[Feature]: "
+labels: ["enhancement"]
+body:
+  - type: textarea
+    id: summary
+    attributes:
+      label: Feature Summary
+      description: Describe what feature you want added or improved.
+    validations:
+      required: true
+  - type: textarea
+    id: benefit
+    attributes:
+      label: Why is this useful?
+      description: Explain how it improves the Linux desktop experience or parity with CloudStream.
+    validations:
+      required: false

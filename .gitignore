@@ -1,0 +1,41 @@
+# Runtime & user data
+data/
+downloads/
+backups/
+dist-releases/
+
+# Bundled large binaries & upstream clone
+tools/jdk-17/
+upstream/
+
+# Build caches & generated artifacts
+.gradle/
+cs3-bridge/.gradle/
+cs3-bridge/build/
+cs3-bridge/dist/
+cs3-bridge/.kotlin/
+cs3-bridge/*/build/
+cs3-bridge/*/.gradle/
+cs3-bridge/*/.kotlin/
+packaging/build/
+packaging/pkg/
+packaging/src/
+*.deb
+*.rpm
+*.tar.gz
+*.AppImage
+
+# Python cache
+__pycache__/
+*.py[cod]
+*$py.class
+ui/__pycache__/
+
+# OS / IDE / temp
+.DS_Store
+CloudStream.desktop
+*.log
+*.tmp
+*.swp
+.idea/
+.vscode/

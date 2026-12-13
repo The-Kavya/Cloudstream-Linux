@@ -1,0 +1,59 @@
+pkgname=cloudstream-linux
+pkgver=1.0.0
+pkgrel=1
+pkgdesc="Lightweight CloudStream desktop client for Linux using GTK 3, libmpv, and .cs3 JVM bridge"
+arch=('any')
+url="https://github.com/The-Kavya/Cloudstream-Linux"
+license=('GPL-3.0-or-later')
+depends=(
+  'python'
+  'python-gobject'
+  'gtk3'
+  'gdk-pixbuf2'
+  'python-requests'
+  'mpv'
+  'java-runtime>=17'
+)
+optdepends=('yt-dlp: fallback video/trailer extraction')
+makedepends=('jdk17-openjdk' 'gradle')
+source=("${pkgname}-${pkgver}.tar.gz::https://github.com/The-Kavya/Cloudstream-Linux/archive/refs/tags/v${pkgver}.tar.gz")
+sha256sums=('SKIP')
+
+build() {
+  cd "${srcdir}/Cloudstream-Linux-${pkgver}/cs3-bridge"
+  ./gradlew distLibs --no-daemon
+}
+
+package() {
+  local src="${srcdir}/Cloudstream-Linux-${pkgver}"
+  install -dm755 "${pkgdir}/opt/cloudstream-linux/cs3-bridge/dist"
+  install -dm755 "${pkgdir}/opt/cloudstream-linux/tools"
+  install -dm755 "${pkgdir}/usr/bin"
+  install -dm755 "${pkgdir}/usr/share/applications"
+  install -dm755 "${pkgdir}/usr/share/icons/hicolor/256x256/apps"
+
+  install -m755 "${src}/cloudstream-linux.sh" "${pkgdir}/opt/cloudstream-linux/cloudstream-linux.sh"
+  cp -a "${src}/ui" "${pkgdir}/opt/cloudstream-linux/"
+  find "${pkgdir}/opt/cloudstream-linux/ui" -name "__pycache__" -type d -exec rm -rf {} + 2>/dev/null || true
+  cp -a "${src}/cs3-bridge/dist/libs" "${pkgdir}/opt/cloudstream-linux/cs3-bridge/dist/"
+  cp -a "${src}/tools/dex-tools-v2.4" "${pkgdir}/opt/cloudstream-linux/tools/"
+
+  for doc in LICENSE DMCA.md EUCD.md THIRD_PARTY_NOTICES.md; do
+    [ -f "${src}/${doc}" ] && install -m644 "${src}/${doc}" "${pkgdir}/opt/cloudstream-linux/${doc}"
+  done
+
+  ln -s "/opt/cloudstream-linux/cloudstream-linux.sh" "${pkgdir}/usr/bin/cloudstream-linux"
+  install -m644 "${src}/ui/icons/cloudstream-linux.png" "${pkgdir}/usr/share/icons/hicolor/256x256/apps/cloudstream-linux.png"
+
+  cat > "${pkgdir}/usr/share/applications/cloudstream-linux.desktop" <<'EOF'
+[Desktop Entry]
+Name=CloudStream Linux
+Comment=Lightweight CloudStream client for Linux
+Exec=/usr/bin/cloudstream-linux
+Icon=cloudstream-linux
+Terminal=false
+Type=Application
+Categories=AudioVideo;Video;Player;
+StartupWMClass=cloudstream-linux
+EOF
+}
