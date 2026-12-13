@@ -4,16 +4,27 @@ title: "[Feature]: "
 labels: ["enhancement"]
 body:
   - type: textarea
-    id: summary
+    id: feature-description
     attributes:
-      label: Feature Summary
-      description: Describe what feature you want added or improved.
+      label: Describe your suggested feature
+      description: Explain what you want added or improved in the Linux client.
+      placeholder: It should work like this...
     validations:
       required: true
+
   - type: textarea
-    id: benefit
+    id: other-details
     attributes:
-      label: Why is this useful?
-      description: Explain how it improves the Linux desktop experience or parity with CloudStream.
-    validations:
-      required: false
+      label: Other details
+      placeholder: Why it is useful or screenshots/mockups.
+
+  - type: checkboxes
+    id: acknowledgements
+    attributes:
+      label: Acknowledgements
+      description: Issues missing these checks may be closed automatically.
+      options:
+        - label: My request is **NOT** about adding a new provider, website, or third-party repository.
+          required: true
+        - label: I searched existing issues and this is **NOT** a duplicate.
+          required: true

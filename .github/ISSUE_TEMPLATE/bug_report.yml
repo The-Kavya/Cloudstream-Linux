@@ -1,27 +1,52 @@
-name: Bug Report
-description: Report a bug in CloudStream Linux desktop UI, player, or .cs3 bridge
+name: Application Issue Report
+description: Report a bug in CloudStream Linux desktop UI, player, packaging, or .cs3 bridge
 title: "[Bug]: "
 labels: ["bug"]
 body:
-  - type: markdown
-    attributes:
-      value: |
-        Please describe bugs in CloudStream Linux itself (UI, player, packaging, or bridge).
-        Do not report third-party copyrighted content or individual third-party repository downtime here.
   - type: textarea
-    id: description
+    id: reproduce-steps
     attributes:
-      label: What happened?
-      description: Clear description of the bug and steps to reproduce.
+      label: Steps to reproduce
+      description: Provide clear steps to reproduce the issue.
+      placeholder: |
+        1. Open CloudStream Linux
+        2. Go to ...
+        3. Issue occurs here
     validations:
       required: true
+
+  - type: textarea
+    id: expected-behavior
+    attributes:
+      label: Expected behavior
+      placeholder: What should happen instead?
+    validations:
+      required: true
+
+  - type: textarea
+    id: actual-behavior
+    attributes:
+      label: Actual behavior
+      placeholder: What actually happened?
+    validations:
+      required: true
+
+  - type: input
+    id: app-version
+    attributes:
+      label: CloudStream Linux version
+      placeholder: e.g. v1.0.0 or commit hash
+    validations:
+      required: true
+
   - type: input
     id: distro
     attributes:
-      label: Linux Distribution & Version
-      placeholder: e.g. Linux Mint 22 / Ubuntu 24.04 / Fedora 41
+      label: Linux Distribution & Desktop Environment
+      placeholder: e.g. Linux Mint 22 Cinnamon / Ubuntu 24.04 GNOME
     validations:
       required: true
+
   - type: dropdown
     id: install_method
     attributes:
@@ -35,9 +60,31 @@ body:
         - "From source"
     validations:
       required: true
+
   - type: textarea
     id: logs
     attributes:
       label: Terminal / Bridge Logs
-      description: Paste output from running `cloudstream-linux` in terminal.
+      description: Run `cloudstream-linux` in a terminal and paste any error output or `[cs3-bridge]` logs.
       render: shell
+
+  - type: textarea
+    id: other-details
+    attributes:
+      label: Other details
+      placeholder: Additional context, screenshots, or system specs.
+
+  - type: checkboxes
+    id: acknowledgements
+    attributes:
+      label: Acknowledgements
+      description: Issues missing these checks may be closed automatically.
+      options:
+        - label: I am sure my issue is about CloudStream Linux itself and **NOT a third-party .cs3 extension**.
+          required: true
+        - label: I searched existing issues and this is **NOT** a duplicate.
+          required: true
+        - label: I wrote a short, clear title and tested the **[Latest release](https://github.com/The-Kavya/Cloudstream-Linux/releases)**.
+          required: true
+        - label: I filled out all requested details above.
+          required: true

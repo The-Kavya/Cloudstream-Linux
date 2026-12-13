@@ -132,14 +132,14 @@ Contributions, bug fixes, packaging improvements, and UI polish are welcome via 
 
 ### Issues & Feature Requests
 
-Before opening a new issue:
+We welcome bug reports and feature suggestions through our [Issue Chooser](https://github.com/The-Kavya/Cloudstream-Linux/issues/new/choose). Before opening a new ticket:
 
-1. Search existing issues to avoid duplicates.
-2. Remember that broken third-party `.cs3` sites or upstream plugin logic belong to their respective third-party extension authors, not this client repository.
-3. Attach terminal output and your Linux distribution + version when reporting runtime bugs.
+1. Search [existing issues](https://github.com/The-Kavya/Cloudstream-Linux/issues) to avoid duplicates.
+2. Remember that broken third-party `.cs3` sites or provider requests belong to third-party extension authors, not this client repository.
+3. Include your Linux distribution, installation method, and terminal output when reporting bugs.
 
-- [Open a Bug Report](.github/ISSUE_TEMPLATE/bug_report.yml)
-- [Request a Feature](.github/ISSUE_TEMPLATE/feature_request.yml)
+- [Bug Report Template](https://github.com/The-Kavya/Cloudstream-Linux/issues/new?labels=bug&template=bug_report.yml)
+- [Feature Request Template](https://github.com/The-Kavya/Cloudstream-Linux/issues/new?labels=enhancement&template=feature_request.yml)
 
 ## Overview Graph
 

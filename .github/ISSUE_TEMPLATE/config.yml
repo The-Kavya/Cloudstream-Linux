@@ -1,0 +1,5 @@
+blank_issues_enabled: false
+contact_links:
+  - name: Third-party provider / extension bugs or new provider requests
+    url: https://github.com/The-Kavya/Cloudstream-Linux/blob/main/DMCA.md
+    about: IMPORTANT - Do NOT report broken third-party .cs3 extensions or request new streaming sites/providers here. This repository only contains the CloudStream Linux client.
