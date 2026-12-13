@@ -85,6 +85,16 @@ def fmt_time(sec: float) -> str:
     return f"{m:02d}:{s:02d}"
 
 
+def is_unplayable_drm_link(link: dict) -> bool:
+    """True when a DRM stream requires multi-key ClearKey or Widevine CDM unsupported by mpv."""
+    if not link.get("isDrm"):
+        return False
+    raw = (link.get("key") or "").strip()
+    if not raw or '","kid"' in raw or '"kty"' in raw or "," in raw:
+        return True
+    return not bool(decode_drm_key_hex(raw))
+
+
 def decode_drm_key_hex(raw_key: str) -> str:
     """Normalize base64/base64url or hex ClearKey into 32-char lowercase hex."""
     s = (raw_key or "").strip()
@@ -97,6 +107,30 @@ def decode_drm_key_hex(raw_key: str) -> str:
         return base64.urlsafe_b64decode(padded.encode("ascii")).hex()
     except Exception:
         return ""
+
+
+def _split_stream_headers(link: dict) -> tuple:
+    """Extract clean (referer, user_agent, headers_dict) handling ExoPlayer-style '&Key=Val' in User-Agent."""
+    headers = dict(link.get("headers") or {})
+    hdr_ref = headers.pop("Referer", None) or headers.pop("referer", None) or ""
+    referer = link.get("referer") or hdr_ref
+    ua = headers.pop("User-Agent", None) or headers.pop("user-agent", None) or ""
+    if ua and ("&Referer=" in ua or "&Origin=" in ua or "|Referer=" in ua or "|Origin=" in ua):
+        sep = "&" if "&" in ua else "|"
+        parts = ua.split(sep)
+        ua = parts[0].strip()
+        for part in parts[1:]:
+            if "=" not in part:
+                continue
+            k, v = part.split("=", 1)
+            kl, val = k.strip().lower(), v.strip()
+            if kl == "referer" and val and not referer:
+                referer = val
+            elif kl == "origin" and val and "Origin" not in headers and "origin" not in headers:
+                headers["Origin"] = val
+            elif kl == "cookie" and val and "Cookie" not in headers and "cookie" not in headers:
+                headers["Cookie"] = val
+    return referer, ua, headers
 
 
 def make_vlc_btn(icon_name: str, tooltip: str, css_class: str = "cs-vlc-btn") -> Gtk.Button:
@@ -434,10 +468,10 @@ class MpvPlayerBox(Gtk.Box):
         cr.paint()
         return False
 
-    def _show_hud(self, text: str):
+    def _show_hud(self, text: str, duration: float = 1.5):
         self.hud_lbl.set_text(text)
         self.hud_lbl.show()
-        self._hud_until = time.time() + 1.5
+        self._hud_until = time.time() + duration
 
     def _wake_controls(self):
         self._last_activity = time.time()
@@ -975,17 +1009,13 @@ class MpvPlayerBox(Gtk.Box):
         drc_enabled = self.db.get_setting("drc_enabled", "0") == "1"
         _, def_asp, def_ps, def_uns = ASPECT_MODES[self._aspect_idx]
         url = link["url"]
-        headers = dict(link.get("headers") or {})
-        hdr_ref = headers.pop("Referer", None) or headers.pop("referer", None) or ""
-        referer = link.get("referer") or hdr_ref
-        ua = headers.pop("User-Agent", None) or headers.pop("user-agent", None)
+        referer, ua, headers = _split_stream_headers(link)
         is_live = self._is_live or str(link.get("type") or "").upper() == "LIVE"
-        eff_hwdec = "auto-copy" if (is_live and hwdec == "auto-safe") else hwdec
 
         sub_scale = self.db.get_setting("sub_scale", "1.0") or "1.0"
         cmd = [
             "mpv",
-            f"--hwdec={eff_hwdec}",
+            f"--hwdec={hwdec}",
             f"--volume={self._volume}",
             f"--speed={self._speed}",
             f"--sub-scale={sub_scale}",
@@ -999,33 +1029,39 @@ class MpvPlayerBox(Gtk.Box):
             "--cursor-autohide=2500",
             "--cache=yes",
             f"--demuxer-seekable-cache={'no' if is_live else 'auto'}",
-            f"--cache-secs={12 if is_live else buf_secs}",
+            f"--cache-secs={8 if is_live else buf_secs}",
             "--cache-pause-initial=no",
-            "--cache-pause-wait=0.1",
-            f"--demuxer-readahead-secs={8 if is_live else 1.5}",
+            f"--cache-pause-wait={0.5 if is_live else 0.1}",
+            f"--demuxer-readahead-secs={4 if is_live else 1.5}",
             "--vd-lavc-threads=0",
-            "--demuxer-lavf-analyzeduration=0.8",
-            "--demuxer-lavf-probesize=393216",
             "--hr-seek=default",
             f"--demuxer-max-bytes={buf_mb}",
             "--demuxer-max-back-bytes=12M",
-            "--network-timeout=60",
-            "--stream-lavf-o=reconnect=1,reconnect_streamed=1,reconnect_delay_max=2",
+            f"--network-timeout={30 if is_live else 60}",
             "--video-sync=audio",
             "--framedrop=vo",
             "--keep-open=yes",
             "--no-terminal",
             f"--input-ipc-server={MPV_SOCK}",
         ]
+        if not is_live:
+            cmd.extend([
+                "--demuxer-lavf-analyzeduration=0.8",
+                "--demuxer-lavf-probesize=393216",
+                "--stream-lavf-o=reconnect=1,reconnect_streamed=1,reconnect_delay_max=2",
+            ])
         if start_paused and not is_live:
             cmd.append("--pause=yes")
         if drc_enabled:
             cmd.append("--af=dynaudnorm")
+        drm_key_hex = "" if is_unplayable_drm_link(link) else decode_drm_key_hex(link.get("key") or "")
+        lavf_opts = []
         if is_live:
-            cmd.append("--deinterlace=auto")
-        drm_key_hex = decode_drm_key_hex(link.get("key") or "")
+            lavf_opts.append("http_persistent=0")
         if drm_key_hex:
-            cmd.append(f"--demuxer-lavf-o=decryption_key={drm_key_hex}")
+            lavf_opts.append(f"decryption_key={drm_key_hex}")
+        if lavf_opts:
+            cmd.append(f"--demuxer-lavf-o={','.join(lavf_opts)}")
         if start_pos and start_pos > 3 and not is_live:
             cmd.append(f"--start={int(start_pos)}")
         if referer:
@@ -1298,6 +1334,10 @@ class MpvPlayerBox(Gtk.Box):
             self._ui_timer = None
             if not self._got_media and self._current_link_idx + 1 < len(self._links):
                 GLib.idle_add(lambda: self._try_next_source("Source failed, trying next...") or False)
+            elif not self._got_media and self._links:
+                cur = self._links[min(self._current_link_idx, len(self._links) - 1)]
+                msg = "DRM stream failed (unsupported by system mpv)" if cur.get("isDrm") else "Source failed to play"
+                GLib.idle_add(lambda m=msg: self._show_hud(m, 4.5) or False)
             return False
 
         self._check_pointer_motion()

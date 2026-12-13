@@ -32,7 +32,7 @@ from datetime import datetime
 from bridge_client import BridgeClient
 from db import AppDB, BACKUPS_DIR, DATA_DIR, DOWNLOADS_DIR
 from downloader import DownloadManager, sanitize_filename
-from player import MpvPlayerBox, fmt_time, sub_lang_matches
+from player import MpvPlayerBox, fmt_time, is_unplayable_drm_link, sub_lang_matches
 from trackers import anilist_user_list, anilist_viewer, enrich_media_metadata, fetch_search_suggestions, search_anilist
 
 MEDIA_TYPE_DISPLAY = {
@@ -72,6 +72,20 @@ def format_episode_date(raw) -> str:
         return datetime.fromisoformat(s.replace("Z", "+00:00")[:19]).strftime("%d %b %Y")
     except Exception:
         return ""
+
+APP_VERSION = "1.0.2"
+GITHUB_REPO_SLUG = "The-Kavya/Cloudstream-Linux"
+
+
+def _parse_semver(tag: str) -> tuple:
+    parts = []
+    for seg in (tag or "").strip().lstrip("vV").split("."):
+        digits = "".join(ch for ch in seg if ch.isdigit())
+        parts.append(int(digits) if digits else 0)
+    while len(parts) < 3:
+        parts.append(0)
+    return tuple(parts[:3])
+
 
 BASE_DIR = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 POSTER_DIR = os.path.join(DATA_DIR, "posters")
@@ -2582,11 +2596,19 @@ class CloudStreamWindow(Gtk.Window):
                         seen_u.add(u)
                         dedup_l.append(lk)
                 links = dedup_l
+                playable_links = [lk for lk in links if not is_unplayable_drm_link(lk)]
+                if playable_links:
+                    links = playable_links
+                elif links and all(is_unplayable_drm_link(lk) for lk in links):
+                    self.set_status("Stream uses Widevine/multi-key DRM unsupported on Linux mpv.")
+                    return
                 prio = self.db.get_setting("source_priority", "auto")
                 if prio == "fast":
                     links.sort(key=lambda l: (1 if l.get("isDrm") else 0, 0 if int(l.get("quality") or 0) == 720 else (1 if int(l.get("quality") or 0) in (480, 1080) else 2)))
                 elif prio == "hls":
                     links.sort(key=lambda l: (1 if l.get("isDrm") else 0, 0 if l.get("isM3u8") else 1, -int(l.get("quality") or 0)))
+                else:
+                    links.sort(key=lambda l: 1 if l.get("isDrm") else 0)
                 if not links:
                     self.set_status("No playable links found.")
                     return
@@ -4457,11 +4479,39 @@ class CloudStreamWindow(Gtk.Window):
             wrap.pack_start(ext_card, False, False, 0)
 
             info_card = make_card("dialog-information-symbolic", "Application Info")
+            upd_app_ctrl = Gtk.Box(spacing=8)
+            upd_app_status = Gtk.Label(label=f"v{APP_VERSION}")
+            upd_app_status.get_style_context().add_class("cs-count-pill")
+            upd_app_open = Gtk.Button(label="Download")
+            upd_app_open.get_style_context().add_class("cs-btn-primary")
+            upd_app_open.set_no_show_all(True)
+            upd_app_open.hide()
+            upd_app_url = [f"https://github.com/{GITHUB_REPO_SLUG}/releases/latest"]
+            upd_app_open.connect("clicked", lambda *_: webbrowser.open(upd_app_url[0]))
+            upd_app_btn = Gtk.Button(label="Check Updates")
+            upd_app_btn.get_style_context().add_class("cs-toolbar-btn")
+            upd_app_btn.connect("clicked", lambda b: self._check_app_updates(b, upd_app_status, upd_app_open, upd_app_url))
+            upd_app_ctrl.pack_start(upd_app_status, False, False, 0)
+            upd_app_ctrl.pack_start(upd_app_open, False, False, 0)
+            upd_app_ctrl.pack_start(upd_app_btn, False, False, 0)
+            add_row(info_card, "CloudStream Linux Version", f"Check GitHub Releases for newer packages (current v{APP_VERSION})", upd_app_ctrl, add_sep=False)
+
+            gh_ctrl = Gtk.Box(spacing=6)
+            wiki_btn = Gtk.Button(label="Wiki")
+            wiki_btn.get_style_context().add_class("cs-toolbar-btn")
+            wiki_btn.connect("clicked", lambda *_: webbrowser.open(f"https://github.com/{GITHUB_REPO_SLUG}/wiki"))
+            issue_btn = Gtk.Button(label="Report Bug / Request")
+            issue_btn.get_style_context().add_class("cs-toolbar-btn")
+            issue_btn.connect("clicked", lambda *_: webbrowser.open(f"https://github.com/{GITHUB_REPO_SLUG}/issues/new/choose"))
+            gh_ctrl.pack_start(wiki_btn, False, False, 0)
+            gh_ctrl.pack_start(issue_btn, False, False, 0)
+            add_row(info_card, "Documentation & Issues", "Open guides or submit a Linux client bug report / feature request", gh_ctrl)
+
             app_path_lbl = Gtk.Label(label=BASE_DIR)
             app_path_lbl.get_style_context().add_class("cs-path-pill")
             app_path_lbl.set_ellipsize(Pango.EllipsizeMode.START)
             app_path_lbl.set_max_width_chars(38)
-            add_row(info_card, "Portable App Directory", "Self-contained workspace holding UI, bridge, plugins, and DB", app_path_lbl, add_sep=False)
+            add_row(info_card, "App Install Directory", "Install directory holding UI, bridge, and tools", app_path_lbl)
             plg_cnt_lbl = Gtk.Label(label=f"{len(self.db.list_plugins())} plugin(s) • {len(self.db.list_repositories())} repo(s)")
             plg_cnt_lbl.get_style_context().add_class("cs-count-pill")
             add_row(info_card, "Extensions Status", "Installed .cs3 plugins and saved repositories", plg_cnt_lbl)
@@ -4629,8 +4679,54 @@ class CloudStreamWindow(Gtk.Window):
 
         threading.Thread(target=worker, daemon=True).start()
 
+    def _check_app_updates(self, btn: Gtk.Button, status_lbl: Gtk.Label, open_btn: Gtk.Button, url_ref: list):
+        btn.set_sensitive(False)
+        status_lbl.set_text("Checking...")
+        open_btn.hide()
+
+        def worker():
+            try:
+                r = requests.get(
+                    f"https://api.github.com/repos/{GITHUB_REPO_SLUG}/releases/latest",
+                    headers={"Accept": "application/vnd.github+json", "User-Agent": f"CloudStream-Linux/{APP_VERSION}"},
+                    timeout=10,
+                )
+                r.raise_for_status()
+                data = r.json()
+                tag = (data.get("tag_name") or "").strip()
+                html_url = data.get("html_url") or f"https://github.com/{GITHUB_REPO_SLUG}/releases/latest"
+                has_newer = bool(tag) and _parse_semver(tag) > _parse_semver(APP_VERSION)
+
+                def finish():
+                    if has_newer:
+                        url_ref[0] = html_url
+                        status_lbl.set_text(f"New: {tag}")
+                        open_btn.show()
+                        self.set_status(f"CloudStream Linux {tag} available on GitHub.")
+                    else:
+                        status_lbl.set_text(f"Up to date (v{APP_VERSION})")
+                        self.set_status(f"CloudStream Linux v{APP_VERSION} is up to date.")
+                    btn.set_sensitive(True)
+                    return False
+
+                GLib.idle_add(finish)
+            except Exception as exc:
+                msg = f"Check failed"
+                err_txt = str(exc)
+
+                def on_err():
+                    status_lbl.set_text(msg)
+                    btn.set_sensitive(True)
+                    self.set_status(f"App update check failed: {err_txt}")
+                    return False
+
+                GLib.idle_add(on_err)
+
+        threading.Thread(target=worker, daemon=True).start()
+
     def _show_bridge_log_dialog(self):
         dlg = Gtk.Dialog(title="CS3 Bridge Logs", transient_for=self, flags=0)
+        copy_btn = dlg.add_button("Copy Logs", Gtk.ResponseType.APPLY)
         dlg.add_button("Close", Gtk.ResponseType.CLOSE)
         dlg.set_default_size(680, 460)
         area = dlg.get_content_area()
@@ -4646,7 +4742,18 @@ class CloudStreamWindow(Gtk.Window):
         tv.get_buffer().set_text(logs)
         sc.add(tv)
         area.pack_start(sc, True, True, 0)
-        dlg.connect("response", lambda *_: dlg.destroy())
+
+        def on_resp(_d, resp_id):
+            if resp_id == Gtk.ResponseType.APPLY:
+                cb = Gtk.Clipboard.get(Gdk.SELECTION_CLIPBOARD)
+                cb.set_text(logs, -1)
+                cb.store()
+                copy_btn.set_label("Copied!")
+                self.set_status("Copied CS3 bridge logs to clipboard.")
+                return
+            dlg.destroy()
+
+        dlg.connect("response", on_resp)
         dlg.show_all()
 
     def _on_delete_event(self, *_):
