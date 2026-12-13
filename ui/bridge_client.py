@@ -50,6 +50,7 @@ class BridgeClient:
                 "-Xmx512m",
                 "-XX:+UseG1GC",
                 "-Djava.net.preferIPv4Stack=true",
+                f"-Dcloudstream.base.dir={BASE_DIR}",
                 f"-Dcloudstream.data.dir={DATA_DIR}",
                 "-cp",
                 self._classpath(),

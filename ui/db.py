@@ -10,22 +10,28 @@ BASE_DIR = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 def _resolve_storage_dirs() -> tuple:
     env_dir = (os.environ.get("CLOUDSTREAM_DATA_DIR") or "").strip()
     if env_dir:
-        return env_dir, os.path.expanduser(os.environ.get("CLOUDSTREAM_DOWNLOADS_DIR") or os.path.join(env_dir, "downloads"))
+        return (
+            env_dir,
+            os.path.expanduser(os.environ.get("CLOUDSTREAM_DOWNLOADS_DIR") or os.path.join(env_dir, "downloads")),
+            os.path.join(env_dir, "backups"),
+        )
     local_data = os.path.join(BASE_DIR, "data")
     is_system = BASE_DIR.startswith(("/opt/", "/usr/"))
     if not is_system and ((os.path.isdir(local_data) and os.access(local_data, os.W_OK)) or os.access(BASE_DIR, os.W_OK)):
-        return local_data, os.path.join(BASE_DIR, "downloads")
+        return local_data, os.path.join(BASE_DIR, "downloads"), os.path.join(BASE_DIR, "backups")
     xdg_data = os.environ.get("XDG_DATA_HOME") or os.path.join(os.path.expanduser("~"), ".local", "share")
     data_dir = os.path.join(xdg_data, "cloudstream-linux")
     dl_dir = os.path.join(os.path.expanduser("~"), "Downloads", "CloudStream")
-    return data_dir, dl_dir
+    bk_dir = os.path.join(data_dir, "backups")
+    return data_dir, dl_dir, bk_dir
 
 
-DATA_DIR, DOWNLOADS_DIR = _resolve_storage_dirs()
+DATA_DIR, DOWNLOADS_DIR, BACKUPS_DIR = _resolve_storage_dirs()
 DB_PATH = os.path.join(DATA_DIR, "cloudstream.db")
 
 os.makedirs(DATA_DIR, exist_ok=True)
 os.makedirs(DOWNLOADS_DIR, exist_ok=True)
+os.makedirs(BACKUPS_DIR, exist_ok=True)
 
 
 class AppDB:

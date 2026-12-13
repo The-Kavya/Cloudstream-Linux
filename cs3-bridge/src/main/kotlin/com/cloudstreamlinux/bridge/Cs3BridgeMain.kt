@@ -398,7 +398,7 @@ object Cs3Bridge {
     }
 
     private fun runDex2JarSubprocess(dexFile: File, partJar: File) {
-        val baseDir = dataDir.parentFile
+        val baseDir = File(System.getProperty("cloudstream.base.dir", dataDir.parentFile?.absolutePath ?: "."))
         val d2jDir = File(baseDir, "tools/dex-tools-v2.4/lib")
         val d2jJars = d2jDir.listFiles { f -> f.name.endsWith(".jar") }?.joinToString(":") { it.absolutePath }
         val bundledJava = File(baseDir, "tools/jdk-17/bin/java")

@@ -30,7 +30,7 @@ from gi.repository import Gdk, GdkPixbuf, GLib, Gtk, Pango
 
 from datetime import datetime
 from bridge_client import BridgeClient
-from db import AppDB, DATA_DIR, DOWNLOADS_DIR
+from db import AppDB, BACKUPS_DIR, DATA_DIR, DOWNLOADS_DIR
 from downloader import DownloadManager, sanitize_filename
 from player import MpvPlayerBox, fmt_time, sub_lang_matches
 from trackers import anilist_user_list, anilist_viewer, enrich_media_metadata, fetch_search_suggestions, search_anilist
@@ -3891,7 +3891,7 @@ class CloudStreamWindow(Gtk.Window):
 
     # ---------------- SETTINGS PAGE (4-TAB MOBILE PARITY) ----------------
     def _get_backup_dir(self) -> str:
-        default_dir = os.path.join(BASE_DIR, "backups")
+        default_dir = BACKUPS_DIR
         custom = (self.db.get_setting("backup_dir", "") or "").strip()
         target = custom or default_dir
         try:
