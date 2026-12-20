@@ -41,7 +41,7 @@ kotlin {
             dependencies {
                 api("androidx.annotation:annotation:1.10.0")
                 api("com.fasterxml.jackson.module:jackson-module-kotlin:2.13.1")
-                api("org.jsoup:jsoup:1.22.1")
+                api("org.jsoup:jsoup:1.24.1")
                 api("org.jetbrains.kotlinx:atomicfu:0.33.0")
                 api("org.jetbrains.kotlinx:kotlinx-coroutines-core:1.11.0")
                 api("org.jetbrains.kotlinx:kotlinx-datetime:0.8.0")
