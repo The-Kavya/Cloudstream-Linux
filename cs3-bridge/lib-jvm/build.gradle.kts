@@ -46,7 +46,7 @@ kotlin {
                 api("org.jetbrains.kotlinx:kotlinx-coroutines-core:1.11.0")
                 api("org.jetbrains.kotlinx:kotlinx-datetime:0.8.0")
                 api("org.jetbrains.kotlinx:kotlinx-io-core:0.9.1")
-                api("org.jetbrains.kotlinx:kotlinx-serialization-json:1.11.0")
+                api("org.jetbrains.kotlinx:kotlinx-serialization-json:1.13.0")
                 api("com.fleeksoft.ksoup:ksoup:0.2.6")
                 api("io.ktor:ktor-http:3.5.0")
                 api("com.github.Blatzar:NiceHttp:0.4.18")
