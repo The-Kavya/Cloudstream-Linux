@@ -26,7 +26,7 @@ tasks.withType<KotlinCompile>().configureEach {
 
 dependencies {
     implementation(project(":lib-jvm"))
-    implementation("org.json:json:20240303")
+    implementation("org.json:json:20261213")
     implementation(fileTree("../tools/dex-tools-v2.4/lib") { include("*.jar") })
 }
 
