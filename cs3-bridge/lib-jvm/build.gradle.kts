@@ -50,7 +50,7 @@ kotlin {
                 api("com.fleeksoft.ksoup:ksoup:0.2.6")
                 api("io.ktor:ktor-http:3.5.0")
                 api("com.github.Blatzar:NiceHttp:0.4.18")
-                api("org.mozilla:rhino:1.8.1")
+                api("org.mozilla:rhino:1.9.3")
                 api("dev.whyoleg.cryptography:cryptography-core:0.6.0")
                 api("dev.whyoleg.cryptography:cryptography-provider-optimal:0.6.0")
             }
