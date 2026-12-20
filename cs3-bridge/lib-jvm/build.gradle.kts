@@ -48,7 +48,7 @@ kotlin {
                 api("org.jetbrains.kotlinx:kotlinx-io-core:0.9.1")
                 api("org.jetbrains.kotlinx:kotlinx-serialization-json:1.11.0")
                 api("com.fleeksoft.ksoup:ksoup:0.2.6")
-                api("io.ktor:ktor-http:3.5.0")
+                api("io.ktor:ktor-http:3.6.2")
                 api("com.github.Blatzar:NiceHttp:0.4.18")
                 api("org.mozilla:rhino:1.8.1")
                 api("dev.whyoleg.cryptography:cryptography-core:0.6.0")
